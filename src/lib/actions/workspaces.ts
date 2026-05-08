@@ -27,7 +27,6 @@ export async function createWorkspace(formData: FormData) {
   }
   await Workspace.create({ ownerId: userId, name: parsed.name, slug, color: parsed.color });
   revalidatePath("/");
-  redirect(`/w/${slug}`);
 }
 
 export async function renameWorkspace(slug: string, formData: FormData) {
