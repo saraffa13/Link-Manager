@@ -1,65 +1,76 @@
-import Image from "next/image";
+import NextLink from "next/link";
+import { Header, Footer } from "@/components/Header";
+import { connectDB } from "@/lib/db";
+import { Workspace } from "@/models/Workspace";
+import { Link as LinkModel } from "@/models/Link";
+import { requireUserId } from "@/lib/session";
+import { createWorkspace } from "@/lib/actions/workspaces";
 
-export default function Home() {
+export default async function HomePage() {
+  const userId = await requireUserId();
+  await connectDB();
+  const workspaces = await Workspace.find({ ownerId: userId }).sort({ createdAt: -1 }).lean();
+  const counts = await LinkModel.aggregate<{ _id: unknown; n: number }>([
+    { $match: { ownerId: userId } },
+    { $group: { _id: "$workspaceId", n: { $sum: 1 } } },
+  ]);
+  const countByWs = new Map(counts.map((c) => [String(c._id), c.n]));
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+    <>
+      <Header />
+      <main className="flex-1 max-w-6xl w-full mx-auto px-6 py-12">
+        <div className="flex items-end justify-between gap-6 flex-wrap mb-6">
+          <div>
+            <h1 className="text-4xl font-bold text-ink mb-1">Your workspaces</h1>
+            <p className="text-muted">Manage and organize your distinct collections of links.</p>
+          </div>
+          <form action={createWorkspace} className="flex items-center gap-3">
+            <input
+              name="name"
+              required
+              placeholder="New workspace name…"
+              className="rounded-full bg-cream-2 border border-line px-5 py-2.5 w-72 outline-none focus:border-terra focus:ring-2 focus:ring-terra/20 placeholder:text-muted"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            <button className="rounded-full bg-terra text-white px-5 py-2.5 font-semibold hover:bg-terra-hover flex items-center gap-1.5">
+              <span aria-hidden>+</span>
+              Create
+            </button>
+          </form>
         </div>
+
+        <div className="border-t border-line mb-8" />
+
+        {workspaces.length === 0 ? (
+          <p className="text-muted">No workspaces yet — create one above.</p>
+        ) : (
+          <ul className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {workspaces.map((w) => {
+              const n = countByWs.get(String(w._id)) ?? 0;
+              return (
+                <li key={String(w._id)}>
+                  <NextLink
+                    href={`/w/${w.slug}`}
+                    className="block rounded-xl bg-cream-2/50 border border-line p-6 hover:bg-cream-2 hover:border-terra/30 transition shadow-soft"
+                  >
+                    <div className="flex items-center gap-3 mb-2">
+                      <span
+                        className="h-2.5 w-2.5 rounded-full"
+                        style={{ backgroundColor: w.color || "#4a7c59" }}
+                      />
+                      <h3 className="font-serif font-bold text-xl text-ink">{w.name}</h3>
+                    </div>
+                    <div className="font-mono text-sm text-muted">
+                      {n} link{n === 1 ? "" : "s"}
+                    </div>
+                  </NextLink>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </main>
-    </div>
+      <Footer />
+    </>
   );
 }
