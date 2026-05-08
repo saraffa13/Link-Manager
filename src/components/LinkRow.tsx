@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   updateLinkField,
   addCredential,
@@ -36,13 +36,19 @@ export function LinkRow({
   const [title, setTitle] = useState(link.title);
   const [url, setUrl] = useState(link.url);
   const [notes, setNotes] = useState(link.notes);
-  const [flashing, setFlashing] = useState(isNew);
+  const [highlighted, setHighlighted] = useState(isNew);
+  const ref = useRef<HTMLLIElement>(null);
 
   useEffect(() => {
     if (!isNew) return;
-    setFlashing(true);
-    const t = setTimeout(() => setFlashing(false), 2400);
-    return () => clearTimeout(t);
+    setHighlighted(true);
+    const onDocPointerDown = (e: PointerEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) {
+        setHighlighted(false);
+      }
+    };
+    document.addEventListener("pointerdown", onDocPointerDown);
+    return () => document.removeEventListener("pointerdown", onDocPointerDown);
   }, [isNew]);
 
   const saveField = async (field: "title" | "url" | "notes", value: string, prev: string) => {
@@ -65,8 +71,11 @@ export function LinkRow({
 
   return (
     <li
-      className={`rounded-xl bg-cream-2/50 border border-line p-6 shadow-soft transition ${
-        flashing ? "animate-flash-new" : ""
+      ref={ref}
+      className={`rounded-xl border p-6 shadow-soft transition ${
+        highlighted
+          ? "bg-terra/8 border-terra ring-4 ring-terra/15 animate-pulse-soft"
+          : "bg-cream-2/50 border-line"
       }`}
     >
       <div className="flex items-start justify-between gap-3 mb-1">

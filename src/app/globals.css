@@ -40,6 +40,10 @@
   --shadow-soft: 0 1px 2px rgba(24, 24, 27, 0.04), 0 4px 12px rgba(24, 24, 27, 0.04);
 }
 
+html {
+  font-size: 75%;
+}
+
 body {
   background: var(--bg);
   color: var(--ink);
@@ -52,19 +56,15 @@ h1, h2, h3, h4 {
   letter-spacing: -0.015em;
 }
 
-@keyframes flashNew {
+@keyframes pulseSoft {
   0%, 100% {
-    background-color: var(--bg-2);
-    border-color: var(--line);
-    box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04), 0 4px 12px rgba(24, 24, 27, 0.04);
-  }
-  20%, 60% {
-    background-color: rgba(79, 70, 229, 0.08);
-    border-color: var(--primary);
     box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.15);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(79, 70, 229, 0.28);
   }
 }
 
-.animate-flash-new {
-  animation: flashNew 2.4s ease-out;
+.animate-pulse-soft {
+  animation: pulseSoft 1.6s ease-in-out infinite;
 }

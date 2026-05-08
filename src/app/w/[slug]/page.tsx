@@ -44,7 +44,7 @@ export default async function WorkspacePage({ params, searchParams }: Props) {
   return (
     <>
       <Header />
-      <main className="flex-1 w-full px-6 py-10">
+      <main className="flex-1 w-[82vw] mx-auto py-10">
         <div className="flex items-center justify-between gap-4 flex-wrap mb-6">
           <div className="flex items-center gap-3">
             <span
@@ -85,7 +85,7 @@ export default async function WorkspacePage({ params, searchParams }: Props) {
         {links.length === 0 ? (
           <p className="text-muted">No links yet — click “+ Add link”.</p>
         ) : (
-          <ul className="grid grid-cols-2 gap-5 w-[82vw] mx-auto">
+          <ul className="grid grid-cols-2 gap-5">
             {links.map((l) => (
               <LinkRow key={l._id} slug={slug} link={l} isNew={l._id === newId} />
             ))}
