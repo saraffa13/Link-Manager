@@ -56,7 +56,7 @@ export async function addCredential(slug: string, id: string) {
 }
 
 const CredFieldSchema = z.object({
-  field: z.enum(["username", "password"]),
+  field: z.enum(["label", "username", "password"]),
   value: z.string().max(500),
 });
 
@@ -64,7 +64,7 @@ export async function updateCredential(
   slug: string,
   id: string,
   credId: string,
-  field: "username" | "password",
+  field: "label" | "username" | "password",
   value: string,
 ) {
   const userId = await requireUserId();

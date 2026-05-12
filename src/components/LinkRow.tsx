@@ -11,6 +11,7 @@ import {
 
 export type Credential = {
   _id: string;
+  label: string;
   username: string;
   password: string;
 };
@@ -94,7 +95,14 @@ export function LinkRow({
             className="flex-1 min-w-0 font-serif font-bold text-xl text-ink bg-transparent outline-none border-b border-transparent focus:border-line py-0.5"
           />
         </div>
-        <form action={deleteLink.bind(null, slug, link._id)}>
+        <form
+          action={deleteLink.bind(null, slug, link._id)}
+          onSubmit={(e) => {
+            if (!window.confirm(`Delete "${link.title || "Untitled"}"? This cannot be undone.`)) {
+              e.preventDefault();
+            }
+          }}
+        >
           <button className="text-sm text-danger hover:text-danger-hover">Delete</button>
         </form>
       </div>
@@ -155,10 +163,11 @@ function CredentialRow({
   linkId: string;
   cred: Credential;
 }) {
+  const [label, setLabel] = useState(cred.label);
   const [username, setUsername] = useState(cred.username);
   const [password, setPassword] = useState(cred.password);
 
-  const save = async (field: "username" | "password", value: string, prev: string) => {
+  const save = async (field: "label" | "username" | "password", value: string, prev: string) => {
     if (value === prev) return;
     try {
       await updateCredential(slug, linkId, cred._id, field, value);
@@ -169,6 +178,14 @@ function CredentialRow({
 
   return (
     <div className="rounded-xl bg-cream-3/60 border border-line/60 p-2 flex items-center gap-2">
+      <input
+        value={label}
+        onChange={(e) => setLabel(e.target.value)}
+        onBlur={() => save("label", label, cred.label)}
+        placeholder="label"
+        className="w-20 shrink-0 text-xs font-semibold uppercase tracking-wide text-muted bg-transparent outline-none px-1 placeholder:text-muted/60 placeholder:normal-case placeholder:tracking-normal placeholder:font-normal"
+      />
+      <span className="h-5 w-px bg-line shrink-0" aria-hidden />
       <CopyableInput
         value={username}
         onChange={setUsername}
@@ -182,7 +199,15 @@ function CredentialRow({
         onBlur={() => save("password", password, cred.password)}
         placeholder="password"
       />
-      <form action={removeCredential.bind(null, slug, linkId, cred._id)}>
+      <form
+        action={removeCredential.bind(null, slug, linkId, cred._id)}
+        onSubmit={(e) => {
+          const name = cred.label || cred.username || "this credential";
+          if (!window.confirm(`Remove ${name}?`)) {
+            e.preventDefault();
+          }
+        }}
+      >
         <button
           type="submit"
           className="text-muted hover:text-danger px-1"

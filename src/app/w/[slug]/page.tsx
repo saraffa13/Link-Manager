@@ -36,6 +36,7 @@ export default async function WorkspacePage({ params, searchParams }: Props) {
     favicon: d.favicon ?? "",
     credentials: (d.credentials ?? []).map((c) => ({
       _id: String(c._id),
+      label: c.label ?? "",
       username: c.username ?? "",
       password: c.password ?? "",
     })),
